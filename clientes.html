@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avícola Cárdenas — Tienda para Clientes</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="clientes.css" />
+</head>
+<body>
+  <div class="infobar">
+    <a href="https://www.google.com/maps/search/?api=1&query=-2.26572,-79.8944" target="_blank" rel="noopener noreferrer">
+      <i class="fa-solid fa-location-dot"></i> Av. Domingo Comín y Calle 55 SE, Guayaquil
+    </a>
+    <a href="https://www.facebook.com/search/top?q=Av%C3%ADcola%20C%C3%A1rdenas" target="_blank" rel="noopener noreferrer">
+      <i class="fa-brands fa-facebook"></i> Avícola Cárdenas
+    </a>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrS5XCuN0uPDEubk0IuOE3RtE9d-4CqvR_z7DFINIubmPFJE5pfrvXtms&s=10" alt="Logo Famavi" class="brand-logo" />
+      <div>
+        <h1>Avícola Cárdenas</h1>
+        <span>Pedidos y Cortes Frescos</span>
+      </div>
+    </div>
+    <nav class="nav-tabs" aria-label="Navegación de clientes">
+      <button type="button" class="nav-btn active" onclick="switchClienteTab('inicio-cliente', this)">
+        <i class="fa-solid fa-house"></i> Inicio
+      </button>
+      <button type="button" class="nav-btn" onclick="switchClienteTab('cortes-cliente', this)">
+        <i class="fa-solid fa-cut"></i> Tipos de Cortes
+      </button>
+      <button type="button" class="nav-btn" onclick="switchClienteTab('pedidos-cliente', this)">
+        <i class="fa-solid fa-bag-shopping"></i> Pedidos
+      </button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- SECCIÓN 1: INICIO -->
+    <section id="inicio-cliente" class="tab-content active">
+      <div class="hero-card">
+        <div class="hero-text">
+          <span class="tag">Frescura Diaria</span>
+          <h2>Pollo fresco y cortes por kilo directo para tu mesa</h2>
+          <p>
+            Explora nuestros cortes disponibles, revisa precios por kilogramo y envía tu pedido
+            en segundos sin complicaciones.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn-primary" onclick="irAPedidos()">
+              <i class="fa-solid fa-cart-plus"></i> Hacer un Pedido
+            </button>
+            <button type="button" class="btn-secondary" onclick="switchClienteTab('cortes-cliente', document.querySelectorAll('.nav-btn')[1])">
+              Ver Tipos de Cortes
+            </button>
+          </div>
+        </div>
+        <div class="hero-highlights">
+          <div class="info-box">
+            <i class="fa-solid fa-snowflake"></i>
+            <div>
+              <strong>Cadena de frío</strong>
+              <p>Conservación constante hasta el despacho.</p>
+            </div>
+          </div>
+          <div class="info-box">
+            <i class="fa-solid fa-scale-balanced"></i>
+            <div>
+              <strong>Peso exacto</strong>
+              <p>Cortes frescos pesados por kilogramo.</p>
+            </div>
+          </div>
+          <div class="info-box">
+            <i class="fa-solid fa-bolt"></i>
+            <div>
+              <strong>Atención rápida</strong>
+              <p>Pedidos directos sin pasos internos de bodega.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="featured-header">
+        <h3>Cortes Destacados</h3>
+        <button type="button" class="link-btn" onclick="switchClienteTab('cortes-cliente', document.querySelectorAll('.nav-btn')[1])">
+          Ver todos los cortes →
+        </button>
+      </div>
+      <div id="featuredCutsGrid" class="cuts-grid"></div>
+    </section>
+
+    <!-- SECCIÓN 2: TIPOS DE CORTES -->
+    <section id="cortes-cliente" class="tab-content">
+      <div class="section-header">
+        <h2>Tipos de Cortes</h2>
+        <p>Elige el corte ideal para tu preparación y selecciónalo directo para pedir.</p>
+      </div>
+
+      <div class="filter-bar">
+        <button type="button" class="filter-btn active" onclick="filterCuts('todos', this)">Todos</button>
+        <button type="button" class="filter-btn" onclick="filterCuts('enteros', this)">Enteros y Costilla</button>
+        <button type="button" class="filter-btn" onclick="filterCuts('pechuga', this)">Pechuga</button>
+        <button type="button" class="filter-btn" onclick="filterCuts('pierna-ala', this)">Pierna, Muslo y Alas</button>
+        <button type="button" class="filter-btn" onclick="filterCuts('especiales', this)">Mollejas, Rabadilla y Menudencias</button>
+      </div>
+
+      <div id="allCutsGrid" class="cuts-grid"></div>
+    </section>
+
+    <!-- SECCIÓN 3: PEDIDOS -->
+    <section id="pedidos-cliente" class="tab-content">
+      <div class="section-header">
+        <h2>Realizar Pedido</h2>
+        <p>Completa tus datos, escoge el corte y los kilogramos que necesitas.</p>
+      </div>
+
+      <div class="order-layout">
+        <form id="clienteOrderForm" class="card form-card" onsubmit="submitClienteOrder(event)">
+          <div class="form-group">
+            <label for="clienteNombre">Nombre del Cliente *</label>
+            <input type="text" id="clienteNombre" class="form-control" placeholder="Ej. Carla Mendoza" required />
+          </div>
+
+          <div class="form-group">
+            <label for="clienteTelefono">Teléfono o Referencia</label>
+            <input type="text" id="clienteTelefono" class="form-control" placeholder="Ej. 0999999999 o sector" />
+          </div>
+
+          <div class="form-group">
+            <label for="clienteCorteSelect">Tipo de Corte *</label>
+            <select id="clienteCorteSelect" class="form-control" onchange="updateClienteOrderSummary()" required></select>
+          </div>
+
+          <div class="form-group">
+            <label for="clienteKg">Cantidad (kg) *</label>
+            <input type="number" id="clienteKg" class="form-control" step="0.5" min="0.5" placeholder="Ej. 2.5" oninput="updateClienteOrderSummary()" required />
+          </div>
+
+          <div class="form-group">
+            <label for="clienteNotas">Notas de preparación (opcional)</label>
+            <input type="text" id="clienteNotas" class="form-control" placeholder="Ej. Sin piel, troceado para caldo..." />
+          </div>
+
+          <p id="clienteStockHint" class="stock-hint"></p>
+
+          <div class="summary-box">
+            <span>Total estimado:</span>
+            <strong id="clienteTotalEstimado">$0.00</strong>
+          </div>
+
+          <div id="clienteOrderFeedback" class="feedback-msg" style="display: none;"></div>
+
+          <button type="submit" class="btn-primary full-width">
+            <i class="fa-solid fa-paper-plane"></i> Enviar Pedido
+          </button>
+        </form>
+
+        <div class="card orders-card">
+          <h3>Mis Pedidos Recientes</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pedido</th>
+                  <th>Corte</th>
+                  <th>Peso</th>
+                  <th>Total</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="clienteOrdersBody">
+                <tr>
+                  <td colspan="5" class="empty-msg">Aún no has registrado pedidos en esta sesión.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card pickup-card">
+        <div class="pickup-info">
+          <h3>Retira tu pedido en la tienda</h3>
+          <p><i class="fa-solid fa-location-dot"></i> Av. Domingo Comín y Calle 55 SE, Guayaquil, Ecuador, 090106</p>
+          <p><i class="fa-brands fa-facebook"></i> Avícola Cárdenas en Facebook</p>
+        </div>
+        <div class="pickup-actions">
+          <a class="btn-primary" href="https://www.google.com/maps/search/?api=1&query=-2.26572,-79.8944" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-map-location-dot"></i> Cómo llegar</a>
+          <a class="btn-secondary" href="https://www.facebook.com/search/top?q=Av%C3%ADcola%20C%C3%A1rdenas" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook"></i> Ver Facebook</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="promos" id="promociones">
+    <div class="promos-inner">
+      <div class="promos-head">
+        <div>
+          <h2>Promociones de nuestro Facebook</h2>
+          <p>Ofertas y novedades</p>
+        </div>
+        <div class="promos-actions">
+          <a class="btn-primary" href="https://www.facebook.com/search/top?q=Av%C3%ADcola%20C%C3%A1rdenas" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook"></i> Más en Facebook</a>
+          <a class="btn-secondary" href="+593 93 934 6577" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> 093 934 6577</a>
+        </div>
+      </div>
+      <div class="promos-grid">
+        <figure class="promo-card">
+          <button type="button" class="promo-btn" data-full="prom4.jpg" data-alt="Giveaway navideño" aria-label="Ampliar promoción: Giveaway navideño">
+            <img src="https://scontent.fgye30-1.fna.fbcdn.net/v/t51.82787-15/590412038_18196090636329149_2712365415749912042_n.jpg?stp=dst-jpg_tt6&cstp=mx1349x1685&ctp=s1349x1685&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=_ihlW4-l4mYQ7kNvwHzLEj7&_nc_oc=AdrMWzhZ47sLLZbGImr0H9dAn6jlJlQy82juggmVjv6Z8Lp8f98d8KqJIR5QylP7D1_ybiNwm9RP6Is1RfsPntuT&_nc_zt=23&_nc_ht=scontent.fgye30-1.fna&_nc_gid=4fLknhfhwKadE0-RWnPAsg&_nc_ss=7b3a8&oh=00_AQWc03bN3zliPw-SGImXKvWtKCMuliBRF1jdTVJLeQUg0g&oe=6B20A9A7" alt="Promoción: Giveaway navideño" loading="lazy" />
+          </button>
+          <figcaption><strong>Giveaway navideño</strong><span>Gana un pavo para tu cena familiar. Participa hasta el 23 de diciembre.</span></figcaption>
+        </figure>
+        <figure class="promo-card">
+          <button type="button" class="promo-btn" data-full="prom3.jpg" data-alt="Plan acumulativo" aria-label="Ampliar promoción: Plan acumulativo">
+            <img src="https://scontent.fgye1-1.fna.fbcdn.net/v/t39.30808-6/469205387_18157504318329149_3117112730701388951_n.jpg?stp=dst-jpg_tt6&cstp=mx1024x1009&ctp=s1024x1009&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=Wk3J-r1MdxkQ7kNvwFelT0Y&_nc_oc=AdoGgENGVJsd5DZMILuMpKNl43Du_XztBM9hvc7sLkDZYxd8sN8LwTyVR_d-PkUBrU4nHYJN2DQh1A4_9dDcYEDp&_nc_zt=23&_nc_ht=scontent.fgye1-1.fna&_nc_gid=3jvOwtAM-trkxFZCIcKnzQ&_nc_ss=7b3a8&oh=00_AQVorE8-EIhJKD72pcWewFlrR0TqKNbVSjuOAoS7gB__MA&oe=6B20CA6F" />
+          </button>
+          <figcaption><strong>Plan acumulativo</strong><span>Reserva ahora tu cena de fiestas llamando al 093 934 6577.</span></figcaption>
+        </figure>
+        <figure class="promo-card">
+          <button type="button" class="promo-btn" data-full="prom1.jpg" data-alt="Chuleta" aria-label="Ampliar promoción: Chuleta">
+            <img src="https://scontent.fgye1-1.fna.fbcdn.net/v/t39.30808-6/490649700_1244996694300512_2899027041133425786_n.jpg?stp=dst-jpg_tt6&cstp=mx1349x1685&ctp=s1349x1685&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=VTX3Xu8_5toQ7kNvwEOi-So&_nc_oc=AdomCwjIKc6fLLumxX86hhvPb9mn2QxyHaQpgil2onCyOIEg7R_SO8B9RJZpgIgV3nFDLtvUlJs_2w_DPVsJgTDS&_nc_zt=23&_nc_ht=scontent.fgye1-1.fna&_nc_gid=XJWyPS09mgfxgWwpnVHpxA&_nc_ss=7b3a8&oh=00_AQW8dKQB7augdGgulNbcQlX0Y0k4M6jwz3VJoMpkkeiWqw&oe=6B20ADED" />
+          </button>
+          <figcaption><strong>Chuleta</strong><span>Chuleta fresca a $3.00.</span></figcaption>
+        </figure>
+        <figure class="promo-card">
+          <button type="button" class="promo-btn" data-full="prom2.jpg" data-alt="Alas con espaldilla" aria-label="Ampliar promoción: Alas con espaldilla">
+            <img src="https://scontent.fgye1-1.fna.fbcdn.net/v/t39.30808-6/490329662_1246954724104709_1933442593306242541_n.jpg?stp=dst-jpg_tt6&cstp=mx1349x1685&ctp=s1349x1685&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=Wm_uj92SokQQ7kNvwGlwtfG&_nc_oc=AdoNKnN4JPi6XzmSHtjW5As3lq0ZqcoRQM_hvIqNNGhx3DKPnATpJuhaigLdy9GNXjqpgtCJLPo7dB0zz9aZbwTA&_nc_zt=23&_nc_ht=scontent.fgye1-1.fna&_nc_gid=5jFjk1bf4AP-AySyIZTFcQ&_nc_ss=7b3a8&oh=00_AQWADgSkr-7FIgbcI25jyBp1y5MIcQbzLYjXf-qC2-BRYQ&oe=6B20B5CB" alt="Promoción: Alas con espaldilla" loading="lazy" />
+          </button>
+          <figcaption><strong>Alas con espaldilla</strong><span>Alas con espaldilla a $1.25.</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="promoDialog" class="promo-dialog">
+    <button type="button" class="promo-close" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+    <img id="promoDialogImg" src="" alt="" />
+  </dialog>
+
+  <script>
+    (function () {
+      const dlg = document.getElementById("promoDialog");
+      const img = document.getElementById("promoDialogImg");
+      document.querySelectorAll(".promo-btn").forEach(b => b.addEventListener("click", () => {
+        img.src = b.dataset.full;
+        img.alt = b.dataset.alt;
+        dlg.showModal();
+      }));
+      dlg.querySelector(".promo-close").addEventListener("click", () => dlg.close());
+      dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+    })();
+  </script>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <h3>Avícola Cárdenas</h3>
+        <p class="footer-motto">Pensando en las familias ecuatorianas.</p>
+      </div>
+      <div class="footer-contact">
+        <p><i class="fa-solid fa-location-dot"></i> <span>Av. Domingo Comín y Calle 55 SE<br>Guayaquil, Ecuador, 090106</span></p>
+        <div class="footer-links">
+          <a href="https://www.google.com/maps/search/?api=1&query=-2.26572,-79.8944" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-map-location-dot"></i> Cómo llegar</a>
+          <a href="https://www.facebook.com/profile.php?id=100063705804401" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook"></i> Avícola Cárdenas</a>
+        </div>
+      </div>
+    </div>
+    <p class="footer-copy">© Avícola Cárdenas. Cortes frescos por kilogramo.</p>
+  </footer>
+
+  <script src="clientes.js"></script>
+</body>
+</html>
