@@ -1,5 +1,4 @@
 const ADMIN_PAGE_URL = "index.html";
-const API_URL = "api.php";
 
 const CLIENT_CUTS = [
   { id: 1, name: "Pollo Entero", category: "enteros", price: 3.50, desc: "Ave entera fresca y limpia, ideal para horno, asado o sopa." },
@@ -33,9 +32,8 @@ document.addEventListener("DOMContentLoaded", () => {
   populateClienteSelect();
   updateClienteOrderSummary();
   syncCutsFromServer();
+  setInterval(syncCutsFromServer, 8000);
 });
-
-/* ---------- Utilidades ---------- */
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, ch => ({
@@ -55,26 +53,6 @@ function formatKg(value) {
   return Number(value).toFixed(2).replace(/\.?0+$/, "");
 }
 
-async function callApi(formData) {
-  let res;
-  try {
-    res = await fetch(API_URL, { method: "POST", body: formData, credentials: "same-origin" });
-  } catch (err) {
-    return { success: false, message: "No se pudo conectar con el servidor. Abre la página desde tu servidor PHP (por ejemplo http://localhost/clientes.html)." };
-  }
-
-  if (!res.ok) {
-    return { success: false, message: `El servidor respondió con un error (${res.status}). Revisa que el archivo se llame api.php.` };
-  }
-
-  const text = await res.text();
-  try {
-    return JSON.parse(text);
-  } catch (err) {
-    return { success: false, message: "El servidor no devolvió datos válidos. ¿PHP está funcionando y el archivo se llama api.php?" };
-  }
-}
-
 function showFeedback(type, message) {
   const el = document.getElementById("clienteOrderFeedback");
   if (!el) return;
@@ -87,8 +65,6 @@ function hideFeedback() {
   const el = document.getElementById("clienteOrderFeedback");
   if (el) el.style.display = "none";
 }
-
-/* ---------- Navegación ---------- */
 
 function irAAdministrador(newTab = false) {
   if (newTab) {
@@ -112,40 +88,41 @@ function irAPedidos() {
   switchClienteTab("pedidos-cliente", pedidosBtn);
 }
 
-/* ---------- Catálogo ---------- */
-
 async function syncCutsFromServer() {
-  const formData = new FormData();
-  formData.append("action", "get_data");
-  const data = await callApi(formData);
-
-  if (!(data.success && Array.isArray(data.products) && data.products.length > 0)) {
-    console.warn("Usando catálogo local de respaldo:", data.message || "sin datos");
+  if (typeof cloudGetState !== "function") {
+    console.warn("cloudStore.js no está cargado.");
     return;
   }
 
-  const previousSelection = document.getElementById("clienteCorteSelect")?.value || "";
-  const localByName = new Map(CLIENT_CUTS.map(c => [c.name.toLowerCase(), c]));
-  CLIENT_CUTS.length = 0;
+  try {
+    const state = await cloudGetState();
+    if (!Array.isArray(state.products) || state.products.length === 0) return;
 
-  data.products.forEach(p => {
-    const key = String(p.name).toLowerCase();
-    const local = localByName.get(key);
-    CLIENT_CUTS.push({
-      id: Number(p.id),
-      name: p.name,
-      category: local ? local.category : guessCategory(p.name),
-      price: Number(p.price),
-      stock: Number(p.qty),
-      desc: (local && local.desc) || KNOWN_DESCRIPTIONS[key] || "Corte fresco disponible por kilogramo."
+    const previousSelection = document.getElementById("clienteCorteSelect")?.value || "";
+    const localByName = new Map(CLIENT_CUTS.map(c => [c.name.toLowerCase(), c]));
+    CLIENT_CUTS.length = 0;
+
+    state.products.forEach(p => {
+      const key = String(p.name).toLowerCase();
+      const local = localByName.get(key);
+      CLIENT_CUTS.push({
+        id: Number(p.id),
+        name: p.name,
+        category: local ? local.category : guessCategory(p.name),
+        price: Number(p.price),
+        stock: Number(p.qty),
+        desc: (local && local.desc) || KNOWN_DESCRIPTIONS[key] || "Corte fresco disponible por kilogramo."
+      });
     });
-  });
 
-  serverReady = true;
-  renderFeaturedCuts();
-  renderAllCuts();
-  populateClienteSelect(previousSelection);
-  updateClienteOrderSummary();
+    serverReady = true;
+    renderFeaturedCuts();
+    renderAllCuts();
+    populateClienteSelect(previousSelection);
+    updateClienteOrderSummary();
+  } catch (err) {
+    console.warn("Usando catálogo local de respaldo:", err);
+  }
 }
 
 function renderFeaturedCuts() {
@@ -252,8 +229,6 @@ function updateClienteOrderSummary() {
   totalEl.textContent = `$${(cut.price * kg).toFixed(2)}`;
 }
 
-/* ---------- Pedidos ---------- */
-
 async function submitClienteOrder(event) {
   event.preventDefault();
   const form = event.target;
@@ -274,39 +249,64 @@ async function submitClienteOrder(event) {
   if (!serverReady) {
     await syncCutsFromServer();
     if (!serverReady) {
-      return showFeedback("error", "No pudimos conectar con la tienda. Abre la página desde tu servidor PHP y asegúrate de que el archivo se llame api.php.");
+      return showFeedback("error", "No pudimos conectar con la nube. Revisa FIREBASE_DB_URL en cloudStore.js.");
     }
-    return showFeedback("error", "Actualizamos el catálogo. Vuelve a elegir tu corte y envía el pedido.");
   }
-
-  const formData = new FormData();
-  formData.append("action", "create_order");
-  formData.append("client", client);
-  formData.append("phone", phone);
-  formData.append("notes", notes);
-  formData.append("product_id", cut.id);
-  formData.append("qty", kg);
 
   if (submitBtn) submitBtn.disabled = true;
-  const data = await callApi(formData);
-  if (submitBtn) submitBtn.disabled = false;
+  try {
+    const state = await cloudGetState();
+    const prod = state.products.find(item => Number(item.id) === Number(cut.id));
 
-  if (!data.success) {
-    showFeedback("error", data.message || "No se pudo registrar el pedido.");
+    if (!prod) {
+      throw new Error("El corte seleccionado no está disponible en el catálogo.");
+    }
+    if (Number(prod.qty) < kg) {
+      throw new Error(`Stock insuficiente. Solo quedan ${formatKg(prod.qty)} kg de ${prod.name}.`);
+    }
+
+    const total = Number((kg * Number(prod.price)).toFixed(2));
+    const factura = `FAC-${1000 + state.sales.length + 1}`;
+    const today = formatTodayDate();
+
+    prod.qty = Number((Number(prod.qty) - kg).toFixed(2));
+
+    state.orders.push({
+      factura,
+      client,
+      phone,
+      notes,
+      date: today,
+      product: prod.name,
+      qty: Number(kg.toFixed(2)),
+      total,
+      status: "Completado"
+    });
+
+    state.sales.push({
+      factura,
+      client,
+      date: today,
+      product: prod.name,
+      total
+    });
+
+    await cloudSaveState(state);
+
+    const code = `PED-${String(101 + clienteOrders.length)}`;
+    clienteOrders.unshift({ code, client, phone, cutName: prod.name, kg, total, notes, status: "Enviado" });
+    renderClienteOrders();
+
+    form.reset();
+    showFeedback("success", `Pedido ${code} registrado para ${client}. Total: $${total.toFixed(2)}`);
     await syncCutsFromServer();
-    return;
+    updateClienteOrderSummary();
+  } catch (err) {
+    showFeedback("error", err.message || "No se pudo registrar el pedido.");
+    await syncCutsFromServer();
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
   }
-
-  const total = +(cut.price * kg).toFixed(2);
-  const code = `PED-${String(101 + clienteOrders.length)}`;
-
-  clienteOrders.unshift({ code, client, phone, cutName: cut.name, kg, total, notes, status: "Enviado" });
-  renderClienteOrders();
-
-  form.reset();
-  showFeedback("success", data.message || `Pedido ${code} registrado para ${client}.`);
-  await syncCutsFromServer();
-  updateClienteOrderSummary();
 }
 
 function renderClienteOrders() {
