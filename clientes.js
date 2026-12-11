@@ -1,19 +1,16 @@
-const ADMIN_PAGE_URL = "index.html"; // Cambia a "admin.html" si tu panel admin tiene otro nombre
-const API_URL = "api.php";           // El archivo PHP debe llamarse api.php (antes estaba como php.php)
+const ADMIN_PAGE_URL = "index.html";
+const API_URL = "api.php";
 
-// Catálogo de respaldo: solo sirve para MOSTRAR cortes si el servidor no responde.
-// Los pedidos solo se envían cuando el catálogo viene del servidor (ids reales).
 const CLIENT_CUTS = [
   { id: 1, name: "Pollo Entero", category: "enteros", price: 3.50, desc: "Ave entera fresca y limpia, ideal para horno, asado o sopa." },
-  { id: 2, name: "Pechuga con Hueso", category: "pechuga", price: 4.20, desc: "Carne magra y versátil para desmechar, rellenar o apanar." },
-  { id: 3, name: "Filete de Pechuga", category: "pechuga", price: 5.80, desc: "Filetes limpios sin hueso, listos para plancha o salteados." },
-  { id: 4, name: "Muslo con Encuentro", category: "pierna-ala", price: 3.80, desc: "Corte jugoso y rendidor para freír, estofar o parrilla." },
+  { id: 2, name: "Pierna con Muslo", category: "pierna-ala", price: 3.80, desc: "Corte jugoso y rendidor para freír, estofar o parrilla." },
+  { id: 3, name: "Pechuga Entera", category: "pechuga", price: 4.20, desc: "Carne magra y versátil para desmechar, rellenar o apanar." },
+  { id: 4, name: "Filete de Pechuga", category: "pechuga", price: 5.80, desc: "Filetes limpios sin hueso, listos para plancha o salteados." },
   { id: 5, name: "Alas Enteras", category: "pierna-ala", price: 4.00, desc: "Ideales para alitas BBQ, picadas, freidora o caldo." },
   { id: 6, name: "Costilla Matriz", category: "enteros", price: 3.20, desc: "Corte sabroso para caldos tradicionales, secos y guisos." },
-  { id: 7, name: "Menudencias", category: "especiales", price: 1.50, desc: "Acompañamiento clásico para concentrados y preparaciones caseras." }
+  { id: 7, name: "Menudencias", category: "especiales", price: 2.00, desc: "Acompañamiento clásico para concentrados y preparaciones caseras." }
 ];
 
-// Descripciones conocidas (se aplican por nombre a lo que llegue del servidor)
 const KNOWN_DESCRIPTIONS = {
   "mollejas": "Corte firme y sabroso, excelente al ajillo, guisado o frito.",
   "rabadilla": "Corte económico y sustancioso para caldos y sopas.",
@@ -21,12 +18,14 @@ const KNOWN_DESCRIPTIONS = {
   "muslo": "Pieza práctica y jugosa, fácil de porcionar y cocinar.",
   "pierna con muslo": "Corte jugoso y rendidor para freír, estofar o parrilla.",
   "pechuga entera": "Carne magra y versátil para desmechar, rellenar o apanar.",
+  "pechuga con hueso": "Carne magra y versátil para desmechar, rellenar o apanar.",
+  "muslo con encuentro": "Corte jugoso y rendidor para freír, estofar o parrilla.",
   "mitad de pechuga": "Porción práctica para platos familiares."
 };
 
 let activeCategory = "todos";
 let clienteOrders = [];
-let serverReady = false; // true cuando el catálogo ya viene del servidor
+let serverReady = false;
 
 document.addEventListener("DOMContentLoaded", () => {
   renderFeaturedCuts();
@@ -56,13 +55,12 @@ function formatKg(value) {
   return Number(value).toFixed(2).replace(/\.?0+$/, "");
 }
 
-// Llama a la API y siempre devuelve un objeto { success, message, ... }
 async function callApi(formData) {
   let res;
   try {
     res = await fetch(API_URL, { method: "POST", body: formData, credentials: "same-origin" });
   } catch (err) {
-    return { success: false, message: "No se pudo conectar con el servidor. Abre la página desde tu servidor PHP (por ejemplo http://localhost/clientes.html), no haciendo doble clic al archivo." };
+    return { success: false, message: "No se pudo conectar con el servidor. Abre la página desde tu servidor PHP (por ejemplo http://localhost/clientes.html)." };
   }
 
   if (!res.ok) {
@@ -274,7 +272,6 @@ async function submitClienteOrder(event) {
   if (isNaN(kg) || kg <= 0) return showFeedback("error", "Indica cuántos kilos necesitas (mayor a 0).");
 
   if (!serverReady) {
-    // Intentamos conectar una vez más antes de rendirnos
     await syncCutsFromServer();
     if (!serverReady) {
       return showFeedback("error", "No pudimos conectar con la tienda. Abre la página desde tu servidor PHP y asegúrate de que el archivo se llame api.php.");
@@ -285,6 +282,8 @@ async function submitClienteOrder(event) {
   const formData = new FormData();
   formData.append("action", "create_order");
   formData.append("client", client);
+  formData.append("phone", phone);
+  formData.append("notes", notes);
   formData.append("product_id", cut.id);
   formData.append("qty", kg);
 
@@ -294,7 +293,7 @@ async function submitClienteOrder(event) {
 
   if (!data.success) {
     showFeedback("error", data.message || "No se pudo registrar el pedido.");
-    await syncCutsFromServer(); // por si el stock cambió
+    await syncCutsFromServer();
     return;
   }
 
