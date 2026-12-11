@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avícola Cárdenas - Sistema de Inventario y Despiece</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="css.css">
+</head>
+<body>
+ <div class="infobar">
+    <a href="https://www.google.com/maps/search/?api=1&query=-2.26572,-79.8944" target="_blank" rel="noopener noreferrer">
+      <i class="fa-solid fa-location-dot"></i> Av. Domingo Comín y Calle 55 SE, Guayaquil
+    </a>
+    <a href="https://www.facebook.com/search/top?q=Av%C3%ADcola%20C%C3%A1rdenas" target="_blank" rel="noopener noreferrer">
+      <i class="fa-brands fa-facebook"></i> Avícola Cárdenas
+    </a>
+  </div>
+
+<header>
+< <div class="brand">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrS5XCuN0uPDEubk0IuOE3RtE9d-4CqvR_z7DFINIubmPFJE5pfrvXtms&s=10" alt="Logo Famavi" class="brand-logo" />
+      <div>
+        <h1>Avícola Cárdenas</h1>
+        <span>Pedidos y Cortes Frescos</span>
+      </div>
+<button class="btn-admin"><i class="fa-solid fa-lock"></i> Administrador</button>
+</header>
+
+<nav>
+<button class="nav-btn active" onclick="switchTab('inicio-tab', this)">Inicio</button>
+<button class="nav-btn" onclick="switchTab('productos-tab', this)">Productos</button>
+<button class="nav-btn" onclick="switchTab('compras-tab', this)">Compras</button>
+<button class="nav-btn" onclick="switchTab('despiece-tab', this)">Despiece</button>
+<button class="nav-btn" onclick="switchTab('ventas-tab', this)">Ventas</button>
+<button class="nav-btn" onclick="switchTab('pedidos-tab', this)">Pedidos</button>
+<button class="nav-btn" onclick="switchTab('inventario-tab', this)">Inventario</button>
+</nav>
+
+<div class="container">
+
+<!-- INICIO -->
+<div id="inicio-tab" class="tab-content active">
+<div class="hero-banner">
+<h2>¡Bienvenido al Sistema Avícola Cárdenas!</h2>
+<p>Gestiona tu inventario avícola y carnicería, procesa despieces de piezas enteras (ej. Costillas/Pollo entero), controla ventas y mantén stock en cámaras de frío.</p>
+</div>
+
+<div class="quick-actions-grid">
+<div class="quick-action-card" onclick="switchTab('despiece-tab', document.querySelectorAll('.nav-btn')[3])">
+<i class="fa-solid fa-drumstick-bite"></i>
+<h3>Despiece / Cortes</h3>
+<p>Separar piezas enteras (ej. Costillas)</p>
+</div>
+<div class="quick-action-card" onclick="switchTab('pedidos-tab', document.querySelectorAll('.nav-btn')[5])">
+<i class="fa-solid fa-cart-shopping"></i>
+<h3>Realizar Pedido</h3>
+<p>Registrar solicitudes de clientes</p>
+</div>
+<div class="quick-action-card" onclick="switchTab('inventario-tab', document.querySelectorAll('.nav-btn')[6])">
+<i class="fa-solid fa-boxes-stacked"></i>
+<h3>Ver Inventario</h3>
+<p>Consultar stock disponible</p>
+</div>
+<div class="quick-action-card" onclick="switchTab('ventas-tab', document.querySelectorAll('.nav-btn')[4])">
+<i class="fa-solid fa-chart-line"></i>
+<h3>Reporte Ventas</h3>
+<p>Revisar ingresos y balance</p>
+</div>
+<div class="quick-action-card" onclick="switchTab('compras-tab', document.querySelectorAll('.nav-btn')[2])">
+<i class="fa-solid fa-truck-ram"></i>
+<h3>Entrada Stock</h3>
+<p>Abastecer cámaras de frío</p>
+</div>
+</div>
+
+<div class="info-box">
+<h3><i class="fa-solid fa-cut"></i> Módulo de Despiece y Rendimiento de Cortes</h3>
+<p>Permite registrar la compra de piezas grandes y procesar su separación en tantas partes como necesites (+ o - cortes) calculando merma e inventarios de forma automática.</p>
+</div>
+</div>
+
+<!-- PRODUCTOS -->
+<div id="productos-tab" class="tab-content">
+<div class="card">
+<div class="card-header">
+<div class="card-title"><i class="fa-solid fa-plus"></i> Añadir Nueva Pieza o Producto</div>
+</div>
+<form id="productForm" action="89.php" method="POST" onsubmit="addNewProduct(event)">
+<input type="hidden" name="action" value="add_product">
+<div class="grid-2">
+<div class="form-group">
+<label>Tipo (Pieza o Producto) *</label>
+<select id="newProdType" name="type" class="form-control" required>
+<option value="pieza">Pieza / Corte (Ej. Mollejas, Rabadilla, Entrepierna, Muslo)</option>
+<option value="producto">Producto Entero / Elaborado</option>
+</select>
+</div>
+<div class="form-group">
+<label>Nombre de la Pieza o Producto *</label>
+<input type="text" id="newProdName" name="name" class="form-control" placeholder="Ej. Mollejas, Rabadilla, Entrepierna, Muslo..." required>
+</div>
+<div class="form-group">
+<label>Precio por Kg ($) *</label>
+<input type="number" step="0.01" id="newProdPrice" name="price" class="form-control" placeholder="Ej. 3.50" required>
+</div>
+<div class="form-group">
+<label>Stock Inicial (Kg) *</label>
+<input type="number" id="newProdQty" name="qty" class="form-control" placeholder="Ej. 10" required min="0">
+</div>
+</div>
+<button type="submit" class="btn-submit">Guardar Pieza / Producto</button>
+</form>
+</div>
+
+<div class="card" style="margin-top: 20px;">
+<div class="card-header">
+<div class="card-title"><i class="fa-solid fa-list"></i> Catálogo de Piezas y Productos</div>
+</div>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Categoría</th>
+<th>Pieza / Producto</th>
+<th>Precio Kg</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>#1</td><td>Producto Entero</td><td><strong>Pollo Entero</strong></td><td>$3.50</td></tr>
+<tr><td>#2</td><td>Pieza / Corte</td><td><strong>Pierna con Muslo</strong></td><td>$3.80</td></tr>
+<tr><td>#3</td><td>Pieza / Corte</td><td><strong>Pechuga Entera</strong></td><td>$4.20</td></tr>
+<tr><td>#4</td><td>Pieza / Corte</td><td><strong>Filete de Pechuga</strong></td><td>$5.80</td></tr>
+<tr><td>#5</td><td>Pieza / Corte</td><td><strong>Alas Enteras</strong></td><td>$4.00</td></tr>
+<tr><td>#6</td><td>Producto Entero</td><td><strong>Costilla Matriz</strong></td><td>$3.20</td></tr>
+<tr><td>#7</td><td>Pieza / Corte</td><td><strong>Menudencias</strong></td><td>$2.00</td></tr>
+<tr><td>#8</td><td>Pieza / Corte</td><td><strong>Mitad de Pechuga</strong></td><td>$4.30</td></tr>
+<tr><td>#9</td><td>Pieza / Corte</td><td><strong>Mollejas</strong></td><td>$2.50</td></tr>
+<tr><td>#10</td><td>Pieza / Corte</td><td><strong>Rabadilla</strong></td><td>$1.80</td></tr>
+<tr><td>#11</td><td>Pieza / Corte</td><td><strong>Entrepierna</strong></td><td>$3.90</td></tr>
+<tr><td>#12</td><td>Pieza / Corte</td><td><strong>Muslo</strong></td><td>$3.70</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- COMPRAS -->
+<div id="compras-tab" class="tab-content">
+<div class="card">
+<div class="card-header">
+<div class="card-title"><i class="fa-solid fa-cart-flatbed"></i> Registrar Compra de Stock (Piezas Enteras o Cortes)</div>
+</div>
+<form id="purchaseForm" action="89.php" method="POST" onsubmit="addStock(event)">
+<input type="hidden" name="action" value="add_stock">
+<div class="form-group">
+<label>Seleccionar Producto *</label>
+<select id="purchaseProductSelect" name="product_id" class="form-control" required>
+<option value="">-- Seleccionar Producto --</option>
+<option value="1">Pollo Entero</option>
+<option value="2">Pierna con Muslo</option>
+<option value="3">Pechuga Entera</option>
+<option value="4">Filete de Pechuga</option>
+<option value="5">Alas Enteras</option>
+<option value="6">Costilla Matriz</option>
+<option value="7">Menudencias</option>
+<option value="8">Mitad de Pechuga</option>
+</select>
+</div>
+<div class="form-group">
+<label>Cantidad a Agregar (Kg) *</label>
+<input type="number" id="purchaseQty" name="qty" class="form-control" placeholder="Ej. 50" required min="1">
+</div>
+<div class="form-group">
+<label>Costo Total de Compra ($) *</label>
+<input type="number" step="0.01" id="purchaseCost" name="cost" class="form-control" placeholder="Ej. 120.00" required min="0">
+</div>
+<button type="submit" class="btn-submit">Registrar Entrada de Stock</button>
+</form>
+</div>
+</div>
+
+<!-- DESPIECE -->
+<div id="despiece-tab" class="tab-content">
+<div class="welcome-card" style="border-left-color: #6B21A8;">
+<h2>🥩 Módulo de Despiece Dinámico</h2>
+<p>Agrega o elimina opciones de sub-cortes según la cantidad de partes que requieras separar de la pieza matriz.</p>
+</div>
+
+<div class="grid-2">
+<div class="card">
+<div class="card-header">
+<div class="card-title"><i class="fa-solid fa-scissors"></i> Procesar Despiece de Pieza</div>
+</div>
+<form id="despieceForm" action="89.php" method="POST" onsubmit="processDespiece(event)">
+<input type="hidden" name="action" value="process_despiece">
+<div class="form-group">
+<label>Pieza Matriz a Despostar / Cortar *</label>
+<select id="parentProductSelect" name="parent_id" class="form-control" onchange="updateParentStockInfo()" required>
+<option value="">-- Seleccionar Pieza Matriz --</option>
+<option value="1">Pollo Entero</option>
+<option value="6">Costilla Matriz</option>
+<option value="3">Pechuga Entera</option>
+<option value="2">Pierna con Muslo</option>
+</select>
+</div>
+
+<div class="stock-info-box">
+<i class="fa-solid fa-weight-hanging"></i> Stock Matriz Disponible: <span id="parentStockDisplay">50</span> kg
+</div>
+
+<div class="form-group">
+<label>Peso Total de la Pieza a Procesar (Kg) *</label>
+<input type="number" step="0.1" id="parentWeightToProcess" name="parent_weight" class="form-control" placeholder="Ej. 17.2" required min="0.1" oninput="calculateLoss()">
+</div>
+
+<hr style="margin: 15px 0; border: 0; border-top: 1px solid var(--border-color);">
+<label style="font-weight: bold; margin-bottom: 10px; display: block;">Resultados del Despiece (Sub-Piezas Obtenidas):</label>
+
+<div id="subpartsContainer">
+<div class="subpart-row">
+<select class="form-control subpart-select" name="subparts[0][id]" required>
+<option value="">-- Corte Derivado --</option>
+<option value="2">Pierna con Muslo</option>
+<option value="11">Entrepierna</option>
+<option value="12">Muslo</option>
+<option value="3">Pechuga Entera</option>
+<option value="8">Mitad de Pechuga</option>
+<option value="4">Filete de Pechuga</option>
+<option value="5">Alas Enteras</option>
+<option value="9">Mollejas</option>
+<option value="10">Rabadilla</option>
+<option value="7">Menudencias</option>
+</select>
+<input type="number" step="0.1" name="subparts[0][qty]" class="form-control subpart-qty" placeholder="Kg obtenidos" min="0" oninput="calculateLoss()" required>
+<button type="button" class="btn-delete-row" onclick="removeSubpartRow(this)"><i class="fa-solid fa-trash"></i></button>
+</div>
+</div>
+
+<button type="button" class="btn-add-row" onclick="addSubpartRow()">
+<i class="fa-solid fa-plus-circle"></i> Agregar otro corte / sub-pieza
+</button>
+
+<div class="despiece-summary">
+<div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+<span>Total Obtenido:</span>
+<strong id="totalObtainedDisplay">0.0 kg</strong>
+</div>
+<div style="display: flex; justify-content: space-between; color: #D97706;">
+<span>Merma / Desperdicio Estimado:</span>
+<strong id="mermaDisplay">0.0 kg</strong>
+</div>
+</div>
+
+<button type="submit" class="btn-submit" style="margin-top: 15px; background-color: #6B21A8;">Procesar Despiece y Actualizar Inventario</button>
+</form>
+</div>
+
+<div class="card">
+<div class="card-header">
+<div class="card-title"><i class="fa-solid fa-list-check"></i> Historial de Registros de Despiece</div>
+</div>
+<table>
+<thead>
+<tr>
+<th>Fecha</th>
+<th>Pieza Matriz</th>
+<th>Peso Procesado</th>
+<th>Derivados</th>
+</tr>
+</thead>
+<tbody id="despieceHistoryTableBody">
+<tr>
+<td colspan="4" class="empty-table-msg">No se han registrado procesos de despiece aún.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- VENTAS -->
+<div id="ventas-tab" class="tab-content">
+<div class="metrics-grid">
+<div class="metric-card-summary">
+<div class="metric-summary-info">
+<label>Compras del mes</label>
+<div class="amount" id="totalComprasDisplay">$4,250.00</div>
+</div>
+<div class="metric-icon-bg"><i class="fa-solid fa-cart-shopping"></i></div>
+</div>
+<div class="metric-card-summary">
+<div class="metric-summary-info">
+<label>Ventas del mes</label>
+<div class="amount" id="totalVentasDisplay">$8,920.00</div>
+</div>
+<div class="metric-icon-bg" style="color: #008000; background-color: #E8F5E9;"><i class="fa-solid fa-money-bill-wave"></i></div>
+</div>
+<div class="metric-card-summary">
+<div class="metric-summary-info">
+<label>Ganancia Neta Estimada</label>
+<div class="amount" id="gananciaNetaDisplay" style="color: #008000;">+$4,670.00</div>
+</div>
+<div class="metric-icon-bg" style="color: #3B82F6; background-color: #EFF6FF;"><i class="fa-solid fa-chart-line"></i></div>
+</div>
+</div>
+
+<div class="grid-2">
+<div class="card">
+<div class="card-title" style="margin-bottom: 15px;">🍗 Productos Más Vendidos (Kilos)</div>
+<canvas id="chartMasVendidos"></canvas>
+</div>
+<div class="card">
+<div class="card-title" style="margin-bottom: 15px;">📊 Balance Semanal (Ventas vs Compras)</div>
+<canvas id="chartBalance"></canvas>
+</div>
+</div>
+
+<div class="card">
+<div class="card-header">
+<div class="card-title">Registro de Ventas Diarias</div>
+</div>
+<table>
+<thead>
+<tr>
+<th>N° Factura</th>
+<th>Cliente / Negocio</th>
+<th>Fecha</th>
+<th>Productos</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody id="salesTableBody">
+<tr>
+<td colspan="5" class="empty-table-msg">No hay ventas registradas aún.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- PEDIDOS -->
+<div id="pedidos-tab" class="tab-content">
+<div class="welcome-card">
+<h2>¡Bienvenido al sistema de inventario!</h2>
+<p>Control básico de productos, disponibilidad y pedidos de Avícola Cárdenas.</p>
+</div>
+
+<div class="metrics-grid">
+<div class="metric-card">
+<div class="metric-header"><i class="fa-solid fa-box"></i> Piezas / Productos</div>
+<div class="metric-value" id="countProductos">12</div>
+</div>
+<div class="metric-card">
+<div class="metric-header"><i class="fa-solid fa-sack-dollar"></i> Ventas registradas</div>
+<div class="metric-value" id="countVentas">0</div>
+</div>
+<div class="metric-card">
+<div class="metric-header"><i class="fa-solid fa-clipboard-list"></i> Pedidos pendientes</div>
+<div class="metric-value" id="countPedidos">0</div>
+</div>
+</div>
+
+<div class="grid-2">
+<div class="card">
+<div class="card-header">
+<div class="card-title"><i class="fa-solid fa-box"></i> Piezas y productos disponibles</div>
+</div>
+<table>
+<thead>
+<tr>
+<th>Pieza / Producto</th>
+<th>Cantidad</th>
+<th>Precio</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody id="productsTableBody">
+<tr><td><strong>Pollo Entero</strong></td><td>50 kg</td><td>$3.50</td><td><span class="badge badge-available">Disponible</span></td></tr>
+<tr><td><strong>Pierna con Muslo</strong></td><td>40 kg</td><td>$3.80</td><td><span class="badge badge-available">Disponible</span></td></tr>
+<tr><td><strong>Entrepierna</strong></td><td>25 kg</td><td>$3.90</td><td><span class="badge badge-available">Disponible</span></td></tr>
+<tr><td><strong>Muslo</strong></td><td>25 kg</td><td>$3.70</td><td><span class="badge badge-available">Disponible</span></td></tr>
+<tr><td><strong>Filete de Pechuga</strong></td><td>25 kg</td><td>$5.80</td><td><span class="badge badge-available">Disponible</span></td></tr>
+<tr><td><strong>Alas Enteras</strong></td><td>20 kg</td><td>$4.00</td><td><span class="badge badge-available">Disponible</span></td></tr>
+<tr><td><strong>Mollejas</strong></td><td>15 kg</td><td>$2.50</td><td><span class="badge badge-available">Disponible</span></td></tr>
+<tr><td><strong>Rabadilla</strong></td><td>18 kg</td><td>$1.80</td><td><span class="badge badge-available">Disponible</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="card">
+<div class="card-header">
+<div class="card-title"><i class="fa-solid fa-cart-shopping"></i> Realizar pedido</div>
+</div>
+<form id="orderForm" action="89.php" method="POST" onsubmit="handleOrder(event)">
+<input type="hidden" name="action" value="create_order">
+<div class="form-group">
+<label>Nombre del cliente *</label>
+<input type="text" class="form-control" id="clientName" name="client" placeholder="Ej. Maria Lopez" required>
+</div>
+<div class="form-group">
+<label>Pieza o Producto *</label>
+<select class="form-control" id="productSelect" name="product_id" onchange="updateStockDisplay()" required>
+<option value="">-- Seleccionar Pieza o Producto --</option>
+<optgroup label="Productos Enteros / Matriz">
+<option value="1">Pollo Entero</option>
+<option value="6">Costilla Matriz</option>
+</optgroup>
+<optgroup label="Piezas y Cortes">
+<option value="2">Pierna con Muslo</option>
+<option value="11">Entrepierna</option>
+<option value="12">Muslo</option>
+<option value="3">Pechuga Entera</option>
+<option value="8">Mitad de Pechuga</option>
+<option value="4">Filete de Pechuga</option>
+<option value="5">Alas Enteras</option>
+<option value="9">Mollejas</option>
+<option value="10">Rabadilla</option>
+<option value="7">Menudencias</option>
+</optgroup>
+</select>
+</div>
+<div class="stock-info-box">
+<i class="fa-solid fa-box"></i> Disponible: <span id="stockDisplay">50</span> kg
+</div>
+<div class="form-group">
+<label>Cantidad que desea (Kg) *</label>
+<input type="number" class="form-control" id="orderQty" name="qty" placeholder="Ej. 5" min="1" required>
+</div>
+<button type="submit" class="btn-submit">Agregar pedido</button>
+</form>
+
+<div id="alertSuccess" class="alert-message alert-success">
+<i class="fa-solid fa-square-check"></i> <span id="alertMsg"></span>
+</div>
+<div id="alertWarning" class="alert-message alert-warning-box">
+<i class="fa-solid fa-triangle-exclamation"></i> <span id="alertWarnMsg"></span>
+</div>
+<div id="alertDanger" class="alert-message alert-danger">
+<i class="fa-solid fa-circle-xmark"></i> <span id="alertErrorMsg"></span>
+</div>
+</div>
+</div>
+
+<div class="card">
+<div class="card-header">
+<div class="card-title">Pedidos recientes</div>
+</div>
+<table>
+<thead>
+<tr>
+<th>Cliente</th>
+<th>Pieza / Producto</th>
+<th>Cantidad</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody id="ordersTableBody">
+<tr>
+<td colspan="4" class="empty-table-msg">No se han realizado pedidos.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- INVENTARIO -->
+<div id="inventario-tab" class="tab-content">
+<div class="card">
+<div class="card-header">
+<div class="card-title"><i class="fa-solid fa-boxes-stacked"></i> Control de Stock en Cámaras de Frío</div>
+</div>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Pieza / Producto</th>
+<th>Stock Disponible (Kg)</th>
+<th>Precio por Kg ($)</th>
+<th>Valor Total Stock ($)</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody id="inventoryTableBody">
+<tr><td>#1</td><td><strong>Pollo Entero</strong></td><td>50 kg</td><td>$3.50</td><td><strong>$175.00</strong></td><td><span class="badge badge-available">En Cámara</span></td></tr>
+<tr><td>#2</td><td><strong>Pierna con Muslo</strong></td><td>40 kg</td><td>$3.80</td><td><strong>$152.00</strong></td><td><span class="badge badge-available">En Cámara</span></td></tr>
+<tr><td>#3</td><td><strong>Pechuga Entera</strong></td><td>30 kg</td><td>$4.20</td><td><strong>$126.00</strong></td><td><span class="badge badge-available">En Cámara</span></td></tr>
+<tr><td>#4</td><td><strong>Filete de Pechuga</strong></td><td>25 kg</td><td>$5.80</td><td><strong>$145.00</strong></td><td><span class="badge badge-available">En Cámara</span></td></tr>
+<tr><td>#5</td><td><strong>Alas Enteras</strong></td><td>20 kg</td><td>$4.00</td><td><strong>$80.00</strong></td><td><span class="badge badge-available">En Cámara</span></td></tr>
+<tr><td>#9</td><td><strong>Mollejas</strong></td><td>15 kg</td><td>$2.50</td><td><strong>$37.50</strong></td><td><span class="badge badge-available">En Cámara</span></td></tr>
+<tr><td>#10</td><td><strong>Rabadilla</strong></td><td>18 kg</td><td>$1.80</td><td><strong>$32.40</strong></td><td><span class="badge badge-available">En Cámara</span></td></tr>
+<tr><td>#11</td><td><strong>Entrepierna</strong></td><td>25 kg</td><td>$3.90</td><td><strong>$97.50</strong></td><td><span class="badge badge-available">En Cámara</span></td></tr>
+<tr><td>#12</td><td><strong>Muslo</strong></td><td>25 kg</td><td>$3.70</td><td><strong>$92.50</strong></td><td><span class="badge badge-available">En Cámara</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
